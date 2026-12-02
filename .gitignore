@@ -1,0 +1,12 @@
+# Build output
+registration
+*.o
+*.out
+*.exe
+a.out
+*.dSYM/
+
+# Editor / OS files
+.DS_Store
+.vscode/
+*.swp

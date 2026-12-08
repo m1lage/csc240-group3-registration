@@ -1,0 +1,24 @@
+# Course list: ID  capacity  title   (lines starting with # are comments)
+CSC240 2 C++ Data Structures
+CSC241 30 Java Data Structures
+CSC242 30 Python Data Structures
+CSC255 25 Discrete Structures
+MAT220 35 Calculus I
+MAT221 35 Calculus II
+MAT225 30 Linear Algebra
+STA207 40 Statistics for Data Science
+PHY221 24 Mechanics
+CHM101 28 General Chemistry I
+ENG101 25 Composition I
+ENG102 25 Composition II
+ECO201 40 Microeconomics
+ECO202 40 Macroeconomics
+PSY101 45 Introduction to Psychology
+HIS111 35 World History
+BIO121 30 Biology I
+ART110 20 Drawing I
+
+# Bad lines kept on purpose to test input handling:
+CSC240 30 Duplicate ID - should be rejected
+MAT999 lots Capacity is not a number
+NOCAP

@@ -11,19 +11,32 @@ A small course registration system. Courses are stored in a hash table by
 course ID; students keep a list of the course IDs they are registered for.
 The program:
 
-1. registers and drops courses for students, and
+1. loads a course list from a text file, then registers and drops courses
+   for students, handling the edge cases (full course, unknown course,
+   duplicate registration, course limit, cancelled course);
 2. compares **separate chaining** and **linear probing** by counting the
-   slots or nodes each lookup examines at different load factors.
+   slots or nodes each lookup examines at different load factors; and
+3. **Creative Final Feature — self-maintaining tables:** chaining resizes
+   by re-linking nodes (so `Course*` pointers stay valid), linear probing
+   rebuilds itself when effective occupancy (live + tombstones) passes 0.6,
+   and a churn test shows what happens without that rebuild.
 
 ## Build and run
 
 ```
 g++ -std=c++17 RegistrationDriver.cpp Course.cpp Student.cpp ChainingTable.cpp ProbingTable.cpp -o registration
-./registration
+./registration              # reads courses.txt
+./registration other.txt    # reads another course list
 ```
 
 On macOS, if the compiler can't find standard headers, run
 `export SDKROOT=$(xcrun --show-sdk-path)` first.
+
+## Input format (`courses.txt`)
+
+One course per line: `ID capacity title`, e.g. `CSC240 30 C++ Data Structures`.
+Lines starting with `#` and blank lines are ignored. Lines with a missing or
+non-numeric capacity, and duplicate IDs, are reported and skipped.
 
 ## Files
 
@@ -31,15 +44,16 @@ On macOS, if the compiler can't find standard headers, run
 |---|---|
 | `Course.h/.cpp` | One course: ID, title, capacity, seats taken |
 | `Student.h/.cpp` | One student and the course IDs they're registered for |
-| `HashFunction.h` | Polynomial string hash shared by both tables |
-| `ChainingTable.h/.cpp` | Hash table using separate chaining (owns the Course nodes) |
-| `ProbingTable.h/.cpp` | Hash table using linear probing with tombstones |
-| `RegistrationDriver.cpp` | Registration demo + chaining vs. probing comparison |
+| `HashFunction.h` | Polynomial string hash and `NextPrime` for resizing |
+| `ChainingTable.h/.cpp` | Separate chaining; owns the nodes; resizes by re-linking |
+| `ProbingTable.h/.cpp` | Linear probing with tombstones; rebuilds itself (CFF) |
+| `RegistrationDriver.cpp` | Parts 1–3 described above |
+| `courses.txt` | Sample input, including bad lines on purpose |
 
 ## How we work (from the Group Lab spec)
 
 - **No direct commits to `main`.** Every change goes on a feature branch,
-  e.g. `feature-chaining-resize`, `fix-probing-loop-limit`.
+  e.g. `feature-chaining-resize`.
 - Open a **pull request** on GitHub and get **one teammate's review** before
   merging. The reviewer asks a "walk me through this" or "why this
   approach?" question in the PR comments.
@@ -48,6 +62,8 @@ On macOS, if the compiler can't find standard headers, run
 
 ## AI disclosure
 
-The starter version of every source file was drafted by Claude (Anthropic)
-on 11/29/2026 at Chenyang's request; each file says so in a header comment.
-Every member is responsible for being able to explain all of the code.
+The source files were drafted by Claude (Anthropic) at Chenyang's request
+(starter version 11/29/2026; resize, self-rebuilding feature and file input
+12/1/2026). Each file says so in a header comment. See
+`GroupLab_AIDisclosure.pdf`. Every member is responsible for being able to
+explain all of the code.
